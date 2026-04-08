@@ -1,0 +1,18 @@
+# Claude ping configuration
+# Edit and re-run install_cron.sh to apply changes.
+
+# Hour of the first daily ping (0-23, 24h format)
+FIRST_HOUR=7
+
+# Hours between consecutive pings
+INTERVAL_HOURS=5
+
+# Timezone for scheduling
+TIMEZONE=Europe/Zurich
+
+# Days to ping — cron day-of-week format:
+#   1-5     weekdays Mon-Fri (default)
+#   *       every day
+#   0,6     weekends only
+#   1,3,5   Mon, Wed, Fri
+DAYS=*
