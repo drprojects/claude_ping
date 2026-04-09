@@ -2,7 +2,7 @@
 # Edit and re-run install_cron.sh to apply changes.
 
 # Hour of the first daily ping (0-23, 24h format)
-FIRST_HOUR=7
+FIRST_HOUR=6
 
 # Hours between consecutive pings
 INTERVAL_HOURS=5
