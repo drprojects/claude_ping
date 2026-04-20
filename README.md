@@ -1,12 +1,13 @@
 # claude-ping
 
-Automatically pings Claude Code on a configurable schedule to anchor your 5-hour token-limit windows to your workday.
+Automatically pings one or more Claude Code accounts on a configurable schedule to anchor their 5-hour token-limit windows to your workday.
 
 Each ping invokes the `claude` CLI with the smallest model (`haiku`), no tools, a minimal system prompt, and a single-character message — the lowest possible token footprint.
 
 ## Prerequisites
 
-- Claude Code CLI installed and logged in (`claude --version`)
+- Claude Code CLI installed (`claude --version`)
+- Each account in `ACCOUNTS` must have an active login at `$HOME/.claude-<name>`. Log in once per account by running `CLAUDE_CONFIG_DIR=$HOME/.claude-<name> claude` and completing `/login`.
 - `cron` (runs by default on most Linux systems)
 - `at` (optional, for reboot recovery — `sudo apt install at`)
 
@@ -60,6 +61,7 @@ All settings live in `config` (shell key=value format). Edit and re-run `./insta
 | `INTERVAL_HOURS` | `5` | Hours between consecutive pings |
 | `TIMEZONE` | `Europe/Zurich` | Timezone for scheduling |
 | `DAYS` | `1-5` | Cron day-of-week (see below) |
+| `ACCOUNTS` | `(gmail uzh)` | Bash array of account names. Each maps to `CLAUDE_CONFIG_DIR=$HOME/.claude-<name>`. |
 
 **`DAYS` examples:**
 
@@ -102,6 +104,19 @@ atq
 
 ## Ping details
 
-- CLI: `claude -p --model haiku --system-prompt "Reply with only a period." --tools "" --no-session-persistence "."`
-- Uses your existing Claude Code login (OAuth) — no API key needed
+At each scheduled time, `ping_claude.sh` iterates over `ACCOUNTS` and invokes the CLI once per account:
+
+```
+CLAUDE_CONFIG_DIR=$HOME/.claude-<name> claude -p \
+    --model haiku \
+    --system-prompt "Reply with only a period." \
+    --tools "" \
+    --no-session-persistence \
+    "."
+```
+
+- Uses each account's existing Claude Code login (OAuth) — no API key needed
 - No tools loaded, no session saved, minimal system prompt
+- Per-account isolation: one account failing (expired login, rate limit) does not block the others
+- `ping.log` contains one line per account per cycle, tagged `(account-name)`
+- `last_ping` is updated whenever at least one account succeeds

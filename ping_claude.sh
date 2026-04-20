@@ -11,15 +11,27 @@ if [ ! -x "$CLAUDE" ]; then
   exit 1
 fi
 
-# Minimal ping: smallest model, no tools, tiny system prompt, no session saved
-"$CLAUDE" -p \
-  --model haiku \
-  --system-prompt "Reply with only a period." \
-  --tools "" \
-  --no-session-persistence \
-  "." > /dev/null
+SUCCESS=0
 
-echo "[$(TZ=$TIMEZONE date -Iseconds)] ping ok"
+for account in "${ACCOUNTS[@]}"; do
+  CONFIG_DIR="$HOME/.claude-$account"
+  if CLAUDE_CONFIG_DIR="$CONFIG_DIR" "$CLAUDE" -p \
+      --model haiku \
+      --system-prompt "Reply with only a period." \
+      --tools "" \
+      --no-session-persistence \
+      "." > /dev/null 2>&1; then
+    echo "[$(TZ=$TIMEZONE date -Iseconds)] ping ok ($account)"
+    SUCCESS=$((SUCCESS + 1))
+  else
+    echo "[$(TZ=$TIMEZONE date -Iseconds)] ping FAIL ($account)" >&2
+  fi
+done
 
-# Record today's date so on_reboot.sh knows a ping happened
-TZ=$TIMEZONE date +%Y-%m-%d > "$DIR/last_ping"
+# Record last_ping only if at least one account succeeded,
+# so on_reboot.sh retries on a day where all pings failed.
+if [ "$SUCCESS" -gt 0 ]; then
+  TZ=$TIMEZONE date +%Y-%m-%d > "$DIR/last_ping"
+fi
+
+[ "$SUCCESS" -gt 0 ] || exit 1

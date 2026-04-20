@@ -16,3 +16,8 @@ TIMEZONE=Europe/Zurich
 #   0,6     weekends only
 #   1,3,5   Mon, Wed, Fri
 DAYS=*
+
+# Claude Code accounts to ping.
+# Each name maps to CLAUDE_CONFIG_DIR=$HOME/.claude-<name>
+# Must match the naming convention used by the bash aliases.
+ACCOUNTS=(gmail uzh)
